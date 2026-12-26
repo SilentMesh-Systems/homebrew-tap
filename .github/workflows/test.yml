@@ -1,0 +1,24 @@
+name: test
+# Installs every formula from this tap the way users do, and runs its test.
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  brew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      LURE_NO_TELEMETRY: "1"
+    steps:
+      - name: install and test
+        run: |
+          [ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install silentmesh-systems/tap/lure
+          brew test silentmesh-systems/tap/lure
+          lure --version
